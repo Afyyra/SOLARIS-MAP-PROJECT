@@ -96,26 +96,25 @@ class BreakMonitoringService {
   /// UPDATE – FR09 (Gestures): End the ENTIRE washroom break session
   /// for [examId] by closing every active break (`inAt == null`).
   /// Returns the number of active breaks that were closed.
-  Future<int> endSession(String examId) async {
+    Future<int> endSession(String examId) async {
     if (examId.isEmpty) return 0;
 
-    final openSnap = await _breaks
-        .where('examId', isEqualTo: examId)
-        .where('inAt', isNull: true)
-        .get();
+    final snap = await _breaks.where('examId', isEqualTo: examId).get();
 
-    if (openSnap.docs.isEmpty) return 0;
+    // Filter in Dart so it works even if `inAt` is missing vs explicit null.
+    final activeDocs = snap.docs
+        .where((doc) => BreakRecord.fromDoc(doc).isActive)
+        .toList();
+
+    if (activeDocs.isEmpty) return 0;
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
     final batch = _db.batch();
     final now = DateTime.now();
 
-    for (final doc in openSnap.docs) {
-      final data = doc.data();
-      final outAtRaw = data['outAt'];
-      final outAt = outAtRaw is Timestamp ? outAtRaw.toDate() : now;
-      final diff = now.difference(outAt).inSeconds;
+    for (final doc in activeDocs) {
       final current = BreakRecord.fromDoc(doc);
+      final diff = now.difference(current.outAt).inSeconds;
       final overtime = diff > const Duration(minutes: 15).inSeconds;
 
       batch.update(doc.reference, {
@@ -130,9 +129,9 @@ class BreakMonitoringService {
     }
 
     await batch.commit();
-    return openSnap.docs.length;
+    return activeDocs.length;
   }
-
+  
   /// CREATE – overtime alert for the other invigilator.
   Future<void> sendOvertimeAlert(BreakRecord b, Duration elapsed) async {
     final user = FirebaseAuth.instance.currentUser;

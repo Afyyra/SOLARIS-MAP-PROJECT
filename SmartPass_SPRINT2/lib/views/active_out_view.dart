@@ -7,6 +7,7 @@ import '../viewmodels/break_monitoring_viewmodel.dart';
 import '../widgets/break_widgets.dart';
 import '../widgets/gesture_wrappers.dart';
 import 'break_detail_view.dart';
+import '../services/break_monitoring_service.dart';
 
 /// Active Out – students currently outside the examination hall (FR07).
 class ActiveOutView extends StatelessWidget {

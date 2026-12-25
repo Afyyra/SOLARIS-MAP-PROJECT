@@ -86,7 +86,7 @@ class BreakDetailViewModel extends ChangeNotifier {
   }
 
   /// Returns null on success, or a message to show.
-  Future<String?> endSession({
+    Future<String?> endSession({
     required String reason,
     required String note,
   }) async {
@@ -94,7 +94,7 @@ class BreakDetailViewModel extends ChangeNotifier {
     if (b == null) return 'Break not found';
     bool ended = false;
     final err = await _run(() async {
-      ended = await _service.endSession(
+      ended = await _service.endBreak(
         breakId: b.id,
         reason: reason,
         note: note.trim(),
@@ -105,13 +105,13 @@ class BreakDetailViewModel extends ChangeNotifier {
     return ended ? null : 'This session was already ended.';
   }
 
-  Future<String?> alertInChat() async {
+    Future<String?> alertInChat() async {
     final b = _record;
     if (b == null) return 'Break not found';
     return _run(() => _service.sendOvertimeAlert(b, elapsed));
   }
 
-  Future<String?> _run(Future<void> Function() action) async {
+    Future<String?> _run(Future<void> Function() action) async {
     _busy = true;
     notifyListeners();
     try {
