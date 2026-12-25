@@ -142,4 +142,19 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
       detail,
     ];
   }
+  bool _sessionEnded = false;
+  bool get sessionEnded => _sessionEnded;
+
+  /// Ends all active washroom breaks for [examId] in Firestore.
+  /// The live streams in this ViewModel will automatically update
+  /// Active Out / Total Breaks / Waiting List when Firestore changes.
+  Future<int> endSession() async {
+    final endedCount =
+        await BreakMonitoringService.instance.endSession(examId);
+    _sessionEnded = true;
+    notifyListeners();
+    return endedCount;
+  }
 }
+
+  

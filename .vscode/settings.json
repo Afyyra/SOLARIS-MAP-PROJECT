@@ -1,4 +1,5 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "cmake.sourceDirectory": "C:/GitHub/SOLARIS-MAP-PROJECT/SmartPass_SPRINT1/linux"
+    "cmake.sourceDirectory": "C:/GitHub/SOLARIS-MAP-PROJECT/SmartPass_SPRINT1/linux",
+    "java.compile.nullAnalysis.mode": "automatic"
 }

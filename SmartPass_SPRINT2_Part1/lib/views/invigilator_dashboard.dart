@@ -21,7 +21,6 @@ import 'active_out_view.dart';
 import 'total_breaks_view.dart';
 import 'break_detail_view.dart';
 
-import 'examination_details_view.dart';
 import 'in_app_chat_view.dart';
 import 'assigned_examination_view.dart';
 

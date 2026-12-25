@@ -5,6 +5,8 @@ import '../models/waiting_entry.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/waiting_list_viewmodel.dart';
 import '../widgets/break_widgets.dart';
+import '../services/firestore_service.dart';
+import '../widgets/gesture_wrappers.dart';
 
 /// Invigilator → Waiting List. Female and Male queues, live timers,
 /// "Next" to promote, edit seat, cancel.

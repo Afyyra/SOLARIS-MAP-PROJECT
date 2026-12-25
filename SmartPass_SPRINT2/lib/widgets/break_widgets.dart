@@ -127,6 +127,7 @@ class BreakStudentRow extends StatelessWidget {
     this.overtime = false,
     this.finished = false,
     this.onTap,
+    this.onLongPress,
   });
 
   final String initials;
@@ -136,11 +137,13 @@ class BreakStudentRow extends StatelessWidget {
   final bool overtime;
   final bool finished;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(

@@ -2,21 +2,58 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/break_record.dart';
+import '../services/firestore_service.dart';
 import '../viewmodels/break_monitoring_viewmodel.dart';
 import '../widgets/break_widgets.dart';
+import '../widgets/gesture_wrappers.dart';
 import 'break_detail_view.dart';
 
 /// Active Out – students currently outside the examination hall (FR07).
-///
-/// Open with:
-/// ```dart
-/// ChangeNotifierProvider(
-///   create: (_) => BreakMonitoringViewModel(examId: examId),
-///   child: const ActiveOutView(),
-/// )
-/// ```
 class ActiveOutView extends StatelessWidget {
   const ActiveOutView({super.key});
+
+    Future<void> _endSession(BuildContext context) async {
+    final vm = context.read<BreakMonitoringViewModel>();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('End Washroom Break Session?'),
+        content: const Text(
+          'This will mark all currently active students as returned '
+          'and close the active washroom break session.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: BreakColors.maroon,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('End Session'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final ended = await BreakMonitoringService.instance.endSession(vm.examId);
+
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ended == 0
+              ? 'No active breaks to end.'
+              : 'Session ended — $ended active break(s) closed.',
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,30 +63,34 @@ class ActiveOutView extends StatelessWidget {
       backgroundColor: Colors.white,
       appBar: breakAppBar(context, 'Active Out'),
       bottomNavigationBar: const BreakBottomNav(),
-      body: vm.isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: BreakColors.maroon),
-            )
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 16),
-              children: [
-                if (vm.error != null) _ErrorBanner(vm.error!),
-                _QuotaTiles(vm: vm),
-                const Divider(height: 1, color: BreakColors.divider),
-                _LongestAverage(vm: vm),
-                const Divider(height: 1, color: BreakColors.divider),
-                _GenderSegment(vm: vm),
-                const SizedBox(height: 4),
-                ..._studentSections(context, vm),
-                const Divider(height: 24, color: BreakColors.divider),
-                const Center(
-                  child: Text(
-                    'Tap a student to open the detail',
-                    style: TextStyle(color: BreakColors.grey, fontSize: 13),
+      body: SwipeEndSession(
+        onEndSession: () => _endSession(context),
+        child: vm.isLoading
+            ? const Center(
+                child: CircularProgressIndicator(color: BreakColors.maroon),
+              )
+            : ListView(
+                padding: const EdgeInsets.only(bottom: 16),
+                children: [
+                  if (vm.error != null) _ErrorBanner(vm.error!),
+                  _QuotaTiles(vm: vm),
+                  const Divider(height: 1, color: BreakColors.divider),
+                  _LongestAverage(vm: vm),
+                  const Divider(height: 1, color: BreakColors.divider),
+                  _GenderSegment(vm: vm),
+                  const SizedBox(height: 4),
+                  ..._studentSections(context, vm),
+                  const Divider(height: 24, color: BreakColors.divider),
+                  const Center(
+                    child: Text(
+                      'Tap a student to open the detail\nSwipe left to End Session · Long-press to alert',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: BreakColors.grey, fontSize: 12),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 
@@ -62,16 +103,69 @@ class ActiveOutView extends StatelessWidget {
 
     Widget row(BreakRecord b) {
       final over = vm.isOvertime(b);
-      return BreakStudentRow(
-        initials: b.initials,
-        name: b.studentName,
-        matric: b.studentId,
-        time: mmss(b.elapsed(vm.now)),
-        overtime: over,
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) =>
-                BreakDetailView(breakId: b.id, overtimeLimit: vm.overtimeLimit),
+      final elapsed = mmss(b.elapsed(vm.now));
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: LongPressAlert(
+          title: b.studentName,
+          onSendAlert: (msg) async {
+            await FirestoreService.instance.sendChatAlert(
+              examId: b.examId,
+              message: msg,
+            );
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Alert sent to chat.')),
+            );
+          },
+          child: ExpandableStudentCard(
+            header: BreakStudentRow(
+              initials: b.initials,
+              name: b.studentName,
+              matric: b.studentId,
+              time: elapsed,
+              overtime: over,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => BreakDetailView(
+                    breakId: b.id,
+                    overtimeLimit: vm.overtimeLimit,
+                  ),
+                ),
+              ),
+            ),
+            details: [
+              GestureDetailRow(
+                icon: Icons.person,
+                label: 'Name',
+                value: b.studentName,
+              ),
+              GestureDetailRow(
+                icon: Icons.badge,
+                label: 'Matric',
+                value: b.studentId,
+              ),
+              GestureDetailRow(
+                icon: Icons.event_seat,
+                label: 'Seat',
+                value: b.seatNumber,
+              ),
+              GestureDetailRow(
+                icon: Icons.timer,
+                label: 'Elapsed',
+                value: elapsed,
+              ),
+              GestureDetailRow(
+                icon: Icons.warning_amber,
+                label: 'Overtime',
+                value: over ? 'Yes' : 'No',
+              ),
+              GestureDetailRow(
+                icon: Icons.wc,
+                label: 'Gender',
+                value: b.gender,
+              ),
+            ],
           ),
         ),
       );
@@ -105,7 +199,11 @@ class ActiveOutView extends StatelessWidget {
   }
 }
 
-/// "Out now 3 / Female 2/2 Full / Male 1/2 1 free"
+// ─────────────────────────────────────────────
+// Unchanged widgets below (QuotaTiles, Tile, LongestAverage,
+// GenderSegment, ErrorBanner)
+// ─────────────────────────────────────────────
+
 class _QuotaTiles extends StatelessWidget {
   const _QuotaTiles({required this.vm});
   final BreakMonitoringViewModel vm;
@@ -198,7 +296,6 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// "Longest 15:00      Average 8:30"
 class _LongestAverage extends StatelessWidget {
   const _LongestAverage({required this.vm});
   final BreakMonitoringViewModel vm;
@@ -206,21 +303,21 @@ class _LongestAverage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget item(String label, String value, Color color) => Text.rich(
-      TextSpan(
-        text: '$label ',
-        style: const TextStyle(color: BreakColors.grey, fontSize: 14),
-        children: [
           TextSpan(
-            text: value,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: 17,
-            ),
+            text: '$label ',
+            style: const TextStyle(color: BreakColors.grey, fontSize: 14),
+            children: [
+              TextSpan(
+                text: value,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -235,7 +332,6 @@ class _LongestAverage extends StatelessWidget {
   }
 }
 
-/// All / Female / Male segmented filter.
 class _GenderSegment extends StatelessWidget {
   const _GenderSegment({required this.vm});
   final BreakMonitoringViewModel vm;

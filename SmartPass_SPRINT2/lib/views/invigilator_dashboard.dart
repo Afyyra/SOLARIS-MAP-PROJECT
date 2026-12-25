@@ -23,6 +23,8 @@ import 'waiting_list_view.dart';
 // Sprint 2 – examination details (Nas)
 import 'examination_details_view.dart';
 import 'in_app_chat_view.dart';
+import '../widgets/gesture_wrappers.dart';
+import '../services/firestore_service.dart';
 
 const kMaroon = Color(0xFF990000);
 const kDarkGrey = Color(0xFF444444);
@@ -110,7 +112,6 @@ void _openProfile(BuildContext context, String roleLabel) {
     context,
   ).push(MaterialPageRoute(builder: (_) => ProfilePage(roleLabel: roleLabel)));
 }
-
 
 class ProfilePage extends StatefulWidget {
   final String roleLabel;
@@ -444,7 +445,6 @@ class InvigilatorDashboardView extends StatefulWidget {
       _InvigilatorDashboardPageState();
 }
 
-
 Widget _drawerItem(
   IconData icon,
   String label,
@@ -509,7 +509,7 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
               ),
             ],
           ),
-          
+
           drawer: Drawer(
             backgroundColor: Colors.white,
             child: Column(
@@ -662,7 +662,7 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
             ),
           ),
 
-          body: ListView(
+                    body: ListView(
             padding: const EdgeInsets.all(14),
             children: [
               _GreetingCard(
@@ -710,17 +710,18 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
                   } else if (
                       a.label.replaceAll('\n', ' ').contains('In-App Chat')
                     ) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const InAppChatView(),
-                        ),
-                      );
-                    }
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const InAppChatView(),
+                      ),
+                    );
+                  }
                 },
               ),
             ],
           ),
+
           bottomNavigationBar: _BottomNav(
             onBook: () => Navigator.push(
               context,
@@ -1074,74 +1075,104 @@ class _StudentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFEDEDED),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(Icons.account_circle_outlined, size: 34),
-                  if (student.overTime)
-                    Positioned(
-                      left: -2,
-                      top: -2,
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: kMaroon,
-                          shape: BoxShape.circle,
+    return LongPressAlert(
+      title: student.name,
+      onSendAlert: (msg) async {
+        await FirestoreService.instance.sendChatAlert(
+          examId: kBreakExamId,
+          message: msg,
+        );
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Alert sent to chat.')),
+        );
+      },
+      child: ExpandableStudentCard(
+        header: Material(
+          color: const Color(0xFFEDEDED),
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(Icons.account_circle_outlined, size: 34),
+                      if (student.overTime)
+                        Positioned(
+                          left: -2,
+                          top: -2,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: kMaroon,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        student.name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    student.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
+                      Text(student.matric, style: const TextStyle(fontSize: 11)),
+                    ],
                   ),
-                  Text(student.matric, style: const TextStyle(fontSize: 11)),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                color: kMaroon,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.access_time, color: Colors.white, size: 22),
-                  const SizedBox(width: 6),
-                  Text(
-                    student.timer,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                    ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: kMaroon,
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                ],
-              ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.access_time, color: Colors.white, size: 22),
+                      const SizedBox(width: 6),
+                      Text(
+                        student.timer,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
+        details: [
+          GestureDetailRow(icon: Icons.person, label: 'Name', value: student.name),
+          GestureDetailRow(icon: Icons.badge, label: 'Matric', value: student.matric),
+          GestureDetailRow(icon: Icons.timer, label: 'Elapsed', value: student.timer),
+          GestureDetailRow(
+            icon: Icons.warning_amber,
+            label: 'Overtime',
+            value: student.overTime ? 'Yes' : 'No',
+          ),
+          GestureDetailRow(
+            icon: Icons.wc,
+            label: 'Gender',
+            value: student.isFemale ? 'Female' : 'Male',
+          ),
+        ],
       ),
     );
   }

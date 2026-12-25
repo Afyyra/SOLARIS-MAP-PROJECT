@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/exam.dart';
 import '../models/washroom_break.dart';
 import '../models/break_record.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class FirestoreService {
   FirestoreService._();
@@ -23,16 +24,14 @@ class FirestoreService {
   // Watch all examinations and their details.
   Stream<List<Exam>> watchAllExams() {
     return _db.collection('exams').snapshots().map((snapshot) {
-      return snapshot.docs
-          .map((doc) => Exam.fromDoc(doc))
-          .toList();
+      return snapshot.docs.map((doc) => Exam.fromDoc(doc)).toList();
     });
   }
 
   // ─────────────────────────────────────────────
   // WASHROOM BREAKS
   // ─────────────────────────────────────────────
-  
+
   // Get breaks for a specific student
   Stream<List<WashroomBreak>> watchBreaksForStudent(String uid) {
     return _db
@@ -42,15 +41,15 @@ class FirestoreService {
         .map((snapshot) => snapshot.docs
             .map((doc) => WashroomBreak.fromDoc(doc))
             .toList()
-          ..sort((a, b) => b.outAt.compareTo(a.outAt))); // newest first (no index needed)
+          ..sort((a, b) => b.outAt.compareTo(a.outAt)));
   }
 
-    // Fetch a student's profile using their matric number
-    Future<Map<String, dynamic>?> getStudentByMatric(String matric) async {
+  // Fetch a student's profile using their matric number
+  Future<Map<String, dynamic>?> getStudentByMatric(String matric) async {
     final query = await _db
-        .collection('users') // Look in 'users' because your app saves there
-        .where('universityId', isEqualTo: matric.toUpperCase()) // Ensure this matches your registration field
-        .where('role', isEqualTo: 'student') // Filter out invigilators
+        .collection('users')
+        .where('universityId', isEqualTo: matric.toUpperCase())
+        .where('role', isEqualTo: 'student')
         .get();
 
     if (query.docs.isNotEmpty) {
@@ -80,7 +79,7 @@ class FirestoreService {
         .where('gender', isEqualTo: gender)
         .where('inAt', isNull: true)
         .get();
-    
+
     return snapshot.docs.length >= maxQuota;
   }
 
@@ -101,21 +100,20 @@ class FirestoreService {
       'gender': gender,
       'metalDetectorChecked': metalDetectorChecked,
       'outAt': FieldValue.serverTimestamp(),
-      'inAt': null, 
+      'inAt': null,
     });
   }
 
-    // --- NEW FUNCTION FOR HALL MOVEMENT LOGS ---
+  // --- NEW FUNCTION FOR HALL MOVEMENT LOGS ---
   Stream<List<BreakRecord>> getCompletedBreaksForCourse(String courseCode) {
     return _db
         .collection('washroomBreaks')
         .where('examId', isEqualTo: courseCode)
-        .where('inAt', isNotEqualTo: null) // Only completed breaks
+        .where('inAt', isNotEqualTo: null)
         .orderBy('outAt', descending: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => BreakRecord.fromDoc(doc))
-            .toList());
+        .map((snapshot) =>
+            snapshot.docs.map((doc) => BreakRecord.fromDoc(doc)).toList());
   }
 
   // ─────────────────────────────────────────────
@@ -134,10 +132,9 @@ class FirestoreService {
     });
   }
 
-   Future<List<String>> getRegisteredExamIds() async {
+  Future<List<String>> getRegisteredExamIds() async {
     final snapshot = await _db.collection('washroomBreaks').get();
-    
-    // Extract unique examIds from the documents
+
     final Set<String> examIds = {};
     for (var doc in snapshot.docs) {
       final examId = doc.data()['examId'] as String?;
@@ -148,49 +145,86 @@ class FirestoreService {
     return examIds.toList();
   }
 
-    Stream<List<Map<String, dynamic>>> watchInvigilatorsForExam(
-      String examId,
-    ) {
-      if (examId.isEmpty) {
-        return Stream.value([]);
-      }
-
-      return _db
-          .collection('exams')
-          .doc(examId)
-          .snapshots()
-          .asyncMap((examDoc) async {
-        final examData = examDoc.data();
-        final rawIds = examData?['invigilatorIds'];
-
-        if (rawIds is! List || rawIds.isEmpty) {
-          return <Map<String, dynamic>>[];
-        }
-
-        final ids = rawIds
-            .whereType<String>()
-            .where((id) => id.isNotEmpty)
-            .toSet()
-            .toList();
-
-        final userDocs = await Future.wait(
-          ids.map((uid) => _db.collection('users').doc(uid).get()),
-        );
-
-        return userDocs
-            .where((doc) => doc.exists)
-            .where((doc) => doc.data()?['role'] == 'invigilator')
-            .map((doc) {
-              final user = doc.data()!;
-
-              return <String, dynamic>{
-                'uid': doc.id,
-                'name': user['name'] ?? 'Unknown',
-                'universityId': user['universityId'] ?? '',
-              };
-            })
-            .toList();
-      });
+  Stream<List<Map<String, dynamic>>> watchInvigilatorsForExam(
+    String examId,
+  ) {
+    if (examId.isEmpty) {
+      return Stream.value([]);
     }
 
+    return _db
+        .collection('exams')
+        .doc(examId)
+        .snapshots()
+        .asyncMap((examDoc) async {
+      final examData = examDoc.data();
+      final rawIds = examData?['invigilatorIds'];
+
+      if (rawIds is! List || rawIds.isEmpty) {
+        return <Map<String, dynamic>>[];
+      }
+
+      final ids = rawIds
+          .whereType<String>()
+          .where((id) => id.isNotEmpty)
+          .toSet()
+          .toList();
+
+      final userDocs = await Future.wait(
+        ids.map((uid) => _db.collection('users').doc(uid).get()),
+      );
+
+      return userDocs
+          .where((doc) => doc.exists)
+          .where((doc) => doc.data()?['role'] == 'invigilator')
+          .map((doc) {
+            final user = doc.data()!;
+            return <String, dynamic>{
+              'uid': doc.id,
+              'name': user['name'] ?? 'Unknown',
+              'universityId': user['universityId'] ?? '',
+            };
+          })
+          .toList();
+    });
+  }
+
+  // ─────────────────────────────────────────────
+  // CHAT ALERTS (FR10 – Gestures)
+  // Writes into exams/{examId}/messages using the SAME
+  // schema as ExamChatView._sendMessage() so the alert
+  // shows up as a normal chat message.
+  // ─────────────────────────────────────────────
+  Future<void> sendChatAlert({
+    required String examId,
+    required String message,
+  }) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || message.trim().isEmpty) return;
+
+    final userDoc = await _db.collection('users').doc(user.uid).get();
+    final senderName =
+        userDoc.data()?['name']?.toString() ?? 'Invigilator';
+
+    final messagesRef =
+        _db.collection('exams').doc(examId).collection('messages');
+
+    final batch = _db.batch();
+    final messageRef = messagesRef.doc();
+
+    batch.set(messageRef, {
+      'senderUid': user.uid,
+      'senderName': senderName,
+      'message': message.trim(),
+      'sentAt': FieldValue.serverTimestamp(),
+    });
+
+    batch.update(messagesRef.parent!, {
+      'lastMessage': message.trim(),
+      'lastMessageAt': FieldValue.serverTimestamp(),
+      'lastMessageSenderId': user.uid,
+    });
+
+    await batch.commit();
+  }
 }

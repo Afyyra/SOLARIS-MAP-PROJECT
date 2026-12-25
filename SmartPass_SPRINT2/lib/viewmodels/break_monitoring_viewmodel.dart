@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/break_record.dart';
 import '../services/break_monitoring_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 enum GenderFilter { all, female, male }
 
@@ -174,10 +175,49 @@ class BreakMonitoringViewModel extends ChangeNotifier {
   static DateTime _min(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
   static DateTime _max(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 
+    // ─────────────── END SESSION (FR09 – Gestures) ───────────────
+
+  /// Ends the current washroom break session for [examId] by stamping
+  /// `inAt`, `endReason`, and `durationSeconds` on every active break
+  /// (`inAt == null`). The Firestore listener in this ViewModel will
+  /// automatically refresh Active Out / Total Breaks.
+  Future<int> endSession() async {
+    final db = FirebaseFirestore.instance;
+
+    final openSnap = await db
+        .collection('washroomBreaks')
+        .where('examId', isEqualTo: examId)
+        .where('inAt', isNull: true)
+        .get();
+
+    if (openSnap.docs.isEmpty) return 0;
+
+    final batch = db.batch();
+    final now = DateTime.now();
+
+    for (final doc in openSnap.docs) {
+      final data = doc.data();
+      final outAtRaw = data['outAt'];
+      final outAt = outAtRaw is Timestamp ? outAtRaw.toDate() : now;
+      final diff = now.difference(outAt).inSeconds;
+
+      batch.update(doc.reference, {
+        'inAt': FieldValue.serverTimestamp(),
+        'endReason': 'Session Ended',
+        'endNote': 'Ended via swipe gesture',
+        'durationSeconds': diff < 0 ? 0 : diff,
+      });
+    }
+
+    await batch.commit();
+    return openSnap.docs.length;
+  }
+
   @override
   void dispose() {
     _ticker?.cancel();
     _sub?.cancel();
     super.dispose();
   }
+  
 }

@@ -40,7 +40,6 @@ class BreakMonitoringService {
     String examId,
     String matric,
   ) {
-    // Check-in saves the matric exactly as typed, so compare ignoring case.
     final wanted = matric.trim().toUpperCase();
     return _breaks.where('examId', isEqualTo: examId).snapshots().map((s) {
       final active = s.docs
@@ -61,12 +60,9 @@ class BreakMonitoringService {
     });
   }
 
-  /// UPDATE – end the session (student is back in the hall).
-  ///
-  /// Runs in a transaction so two invigilators cannot end the same
-  /// session twice or overwrite each other's return time (NFR6).
-  /// Returns false when the session was already ended by someone else.
-  Future<bool> endSession({
+  /// UPDATE – end ONE student's break (student is back in the hall).
+  /// Used on the Break Detail page.
+  Future<bool> endBreak({
     required String breakId,
     required String reason,
     required String note,
@@ -97,10 +93,47 @@ class BreakMonitoringService {
     });
   }
 
+  /// UPDATE – FR09 (Gestures): End the ENTIRE washroom break session
+  /// for [examId] by closing every active break (`inAt == null`).
+  /// Returns the number of active breaks that were closed.
+  Future<int> endSession(String examId) async {
+    if (examId.isEmpty) return 0;
+
+    final openSnap = await _breaks
+        .where('examId', isEqualTo: examId)
+        .where('inAt', isNull: true)
+        .get();
+
+    if (openSnap.docs.isEmpty) return 0;
+
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final batch = _db.batch();
+    final now = DateTime.now();
+
+    for (final doc in openSnap.docs) {
+      final data = doc.data();
+      final outAtRaw = data['outAt'];
+      final outAt = outAtRaw is Timestamp ? outAtRaw.toDate() : now;
+      final diff = now.difference(outAt).inSeconds;
+      final current = BreakRecord.fromDoc(doc);
+      final overtime = diff > const Duration(minutes: 15).inSeconds;
+
+      batch.update(doc.reference, {
+        'inAt': Timestamp.fromDate(now),
+        'durationSeconds': diff < 0 ? 0 : diff,
+        'endReason': 'Session Ended',
+        'endNote': 'Ended via swipe gesture',
+        'flag': overtime ? 'Overtime' : current.flag,
+        'endedBy': uid,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+    return openSnap.docs.length;
+  }
+
   /// CREATE – overtime alert for the other invigilator.
-  ///
-  /// Stored in `breakAlerts` so the In-App Chat can show it, and the
-  /// break is flagged as Overtime (FR12).
   Future<void> sendOvertimeAlert(BreakRecord b, Duration elapsed) async {
     final user = FirebaseAuth.instance.currentUser;
     final batch = _db.batch();
