@@ -47,6 +47,9 @@ dependencies:
   # Sprint 3 - QR / barcode scanning (Elisa)
   mobile_scanner: ^7.4.2
   barcode_widget: ^2.0.4
+  # Sprint 3 - Motion and Planning (Nasrahtul)
+  # Motion detection
+  sensors_plus: ^6.1.2
 
 dev_dependencies:
   flutter_test:
