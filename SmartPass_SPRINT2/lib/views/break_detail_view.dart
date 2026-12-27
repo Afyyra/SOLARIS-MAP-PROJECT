@@ -5,7 +5,7 @@ import '../models/break_record.dart';
 import '../utils/format.dart';
 import '../viewmodels/break_detail_viewmodel.dart';
 import '../widgets/break_widgets.dart';
-import 'invigilator_dashboard.dart' show PlaceholderPage;
+import 'in_app_chat_view.dart';
 
 /// Break Detail – one student's active washroom break (FR10, FR11, FR12).
 ///
@@ -55,11 +55,9 @@ class BreakDetailBody extends StatelessWidget {
   const BreakDetailBody({super.key});
 
   void _openChat(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const PlaceholderPage(title: 'In-App Chat'),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const InAppChatView()));
   }
 
   @override

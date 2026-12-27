@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/break_record.dart';
+import 'firestore_service.dart';
 
 /// Firestore access for Real-Time Break Monitoring
 /// (Active Out, Total Breaks, Break Detail).
@@ -158,5 +159,17 @@ class BreakMonitoringService {
       'updatedAt': FieldValue.serverTimestamp(),
     });
     await batch.commit();
+
+    // Also post it in the exam chat, where the other invigilator will see it.
+    try {
+      await FirestoreService.instance.sendChatAlert(
+        examId: b.examId,
+        message:
+            '${b.studentName} (${b.studentId}, Seat ${b.seatNumber}) is over '
+            'the time limit. Please check on the student.',
+      );
+    } catch (e) {
+      throw 'Alert saved, but it could not be posted to the exam chat: $e';
+    }
   }
 }

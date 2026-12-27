@@ -142,9 +142,17 @@ class SlipPdfService {
                     width: 150,
                     height: 150,
                   ),
+                  pw.SizedBox(height: 12),
+                  pw.BarcodeWidget(
+                    barcode: pw.Barcode.code128(),
+                    data: p.idNumber,
+                    width: 220,
+                    height: 50,
+                    drawText: false,
+                  ),
                   pw.SizedBox(height: 6),
                   pw.Text(
-                    'Show this QR to the invigilator',
+                    'Show the QR or barcode to the invigilator',
                     style: const pw.TextStyle(
                       fontSize: 10,
                       color: PdfColors.grey700,

@@ -44,6 +44,9 @@ dependencies:
   qr_flutter: ^4.1.0
   pdf: ^3.11.3
   printing: ^5.14.2
+  # Sprint 3 - QR / barcode scanning (Elisa)
+  mobile_scanner: ^7.4.2
+  barcode_widget: ^2.0.4
 
 dev_dependencies:
   flutter_test:
