@@ -1,11 +1,12 @@
+import 'package:barcode_widget/barcode_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../models/user_profile.dart';
 import '../theme/app_theme.dart';
 
-/// QR of the student's matric number. The invigilator scans this at
-/// check-out (scanning itself is Sprint 3).
+/// QR and Code128 barcode of the student's matric number (FR08). The
+/// invigilator scans either one in QrScanView.
 class SlipQrCard extends StatelessWidget {
   const SlipQrCard({super.key, required this.profile});
 
@@ -36,6 +37,14 @@ class SlipQrCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           QrImageView(data: matric, size: 170, backgroundColor: Colors.white),
+          const SizedBox(height: 14),
+          BarcodeWidget(
+            barcode: Barcode.code128(),
+            data: matric,
+            width: 220,
+            height: 60,
+            drawText: false,
+          ),
           const SizedBox(height: 6),
           Text(
             matric,
@@ -43,7 +52,7 @@ class SlipQrCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Show this QR to the invigilator',
+            'Show the QR or barcode to the invigilator',
             style: AppFonts.sans(size: 12, color: AppColors.labelGrey),
           ),
         ],
