@@ -24,7 +24,9 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _loadProfile() {
-    _profileFuture = context.read<AuthViewModel>().getUserProfile();
+    final auth = context.read<AuthViewModel>();
+    // Wait until the screen has started building before loading.
+    _profileFuture = Future.microtask(() => auth.getUserProfile());
   }
 
   @override
