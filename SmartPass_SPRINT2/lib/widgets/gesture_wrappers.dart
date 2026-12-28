@@ -185,24 +185,24 @@ class _ExpandableStudentCardState extends State<ExpandableStudentCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => _expanded = !_expanded),
-          child: Stack(
-            children: [
-              widget.header,
-              Positioned(
-                right: 6,
-                bottom: 2,
-                child: Icon(
-                  _expanded
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  size: 18,
-                  color: Colors.grey.shade500,
-                ),
+        widget.header,
+        // A clear button under the card to show or hide the details.
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                visualDensity: VisualDensity.compact,
               ),
-            ],
+              onPressed: () => setState(() => _expanded = !_expanded),
+              icon: Icon(
+                _expanded
+                    ? Icons.keyboard_arrow_up
+                    : Icons.keyboard_arrow_down,
+                size: 22,
+              ),
+              label: Text(_expanded ? 'Hide info' : 'More info'),
+            ),
           ),
         ),
         AnimatedSize(

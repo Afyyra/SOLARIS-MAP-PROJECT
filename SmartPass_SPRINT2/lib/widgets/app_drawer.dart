@@ -29,7 +29,8 @@ class AppDrawer extends StatelessWidget {
     }
 
     return Drawer(
-      child: Column(
+      child: ListView(
+        padding: EdgeInsets.zero,
         children: [
           Container(
             width: double.infinity,
@@ -71,7 +72,6 @@ class AppDrawer extends StatelessWidget {
           const SizedBox(height: 8),
           for (final item in items)
             _tile(item.icon, item.label, () => closeThen(item.onTap)),
-          const Spacer(),
           const Divider(height: 1, color: AppColors.divider),
           _tile(
             Icons.logout,

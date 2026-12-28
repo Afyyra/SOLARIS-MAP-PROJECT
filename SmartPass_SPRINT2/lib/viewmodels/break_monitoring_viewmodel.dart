@@ -1,3 +1,4 @@
+import '../services/firestore_service.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,21 @@ class PeakBucket {
 /// Listens to `washroomBreaks` for the exam and ticks every second so
 /// the timers on screen keep counting.
 class BreakMonitoringViewModel extends ChangeNotifier {
+  /// The break shown in the details pane (landscape).
+  String? selectedBreakId;
+
+  void selectBreak(String id) {
+    selectedBreakId = id;
+    notifyListeners();
+  }
+
+  Future<int> endAllSessions() =>
+      BreakMonitoringService.instance.endSession(examId);
+
+  Future<void> sendAlert(String examId, String message) => FirestoreService
+      .instance
+      .sendChatAlert(examId: examId, message: message);
+
   BreakMonitoringViewModel({
     required this.examId,
     this.quota = 2,

@@ -20,6 +20,7 @@ class BreakDetailView extends StatelessWidget {
     super.key,
     required String this.breakId,
     this.overtimeLimit = const Duration(minutes: 15),
+    this.embedded = false,
   }) : examId = null,
        matric = null;
 
@@ -29,12 +30,16 @@ class BreakDetailView extends StatelessWidget {
     required String this.examId,
     required String this.matric,
     this.overtimeLimit = const Duration(minutes: 15),
-  }) : breakId = null;
+  }) : breakId = null,
+       embedded = false;
 
   final String? breakId;
   final String? examId;
   final String? matric;
   final Duration overtimeLimit;
+
+  /// True when shown beside the list in landscape.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -46,14 +51,16 @@ class BreakDetailView extends StatelessWidget {
               matric!,
               overtimeLimit: overtimeLimit,
             ),
-      child: const BreakDetailBody(),
+      child: BreakDetailBody(embedded: embedded),
     );
   }
 }
 
 /// The page itself; needs a [BreakDetailViewModel] above it.
 class BreakDetailBody extends StatelessWidget {
-  const BreakDetailBody({super.key});
+  const BreakDetailBody({super.key, this.embedded = false});
+
+  final bool embedded;
 
   void _openChat(BuildContext context) {
     Navigator.of(
@@ -69,14 +76,14 @@ class BreakDetailBody extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppPalette.surface,
-      appBar: breakAppBar(
+      appBar: embedded ? null : breakAppBar(
         context,
         'Break Detail',
         actionIcon: Icons.chat_bubble_outline,
         onAction: () => _openChat(context),
         bottom: overtimeNow ? const _OvertimeBanner() : null,
       ),
-      bottomNavigationBar: const BreakBottomNav(),
+      bottomNavigationBar: embedded ? null : const BreakBottomNav(),
       body: () {
         if (vm.isLoading) {
           return const Center(
@@ -98,6 +105,7 @@ class BreakDetailBody extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.only(bottom: 20),
           children: [
+            if (embedded && overtimeNow) const _OvertimeBanner(),
             _StudentHeader(b: b),
             Divider(height: 1, color: AppPalette.divider),
             const SizedBox(height: 14),
@@ -119,7 +127,7 @@ class BreakDetailBody extends StatelessWidget {
               const SizedBox(height: 8),
               Divider(height: 1, color: AppPalette.divider),
               const SizedBox(height: 18),
-              _Actions(overtime: overtimeNow),
+              _Actions(overtime: overtimeNow, embedded: embedded),
             ] else
               ..._finishedRows(vm, b),
           ],
@@ -336,8 +344,9 @@ class _NoteFieldState extends State<_NoteField> {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.overtime});
+  const _Actions({required this.overtime, required this.embedded});
   final bool overtime;
+  final bool embedded;
 
   Future<void> _alert(BuildContext context) async {
     final vm = context.read<BreakDetailViewModel>();
@@ -371,7 +380,7 @@ class _Actions extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              onPressed: vm.isBusy ? null : () => showEndSessionSheet(context),
+              onPressed: vm.isBusy ? null : () => showEndSessionSheet(context, closePage: !embedded),
               child: const Text(
                 'End Session',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
@@ -409,7 +418,10 @@ class _Actions extends StatelessWidget {
 }
 
 /// Bottom sheet: "End this session?" with reason, time in and a note.
-Future<void> showEndSessionSheet(BuildContext context) {
+Future<void> showEndSessionSheet(
+  BuildContext context, {
+  bool closePage = true,
+}) {
   final vm = context.read<BreakDetailViewModel>();
   final b = vm.record;
   if (b == null) return Future.value();
@@ -424,14 +436,15 @@ Future<void> showEndSessionSheet(BuildContext context) {
     ),
     builder: (sheetContext) => ChangeNotifierProvider.value(
       value: vm,
-      child: _EndSessionSheet(record: b),
+      child: _EndSessionSheet(record: b, closePage: closePage),
     ),
   );
 }
 
 class _EndSessionSheet extends StatefulWidget {
-  const _EndSessionSheet({required this.record});
+  const _EndSessionSheet({required this.record, required this.closePage});
   final BreakRecord record;
+  final bool closePage;
 
   @override
   State<_EndSessionSheet> createState() => _EndSessionSheetState();
@@ -471,7 +484,8 @@ class _EndSessionSheetState extends State<_EndSessionSheet> {
           ),
         ),
       );
-      nav.maybePop(); // back to the list / dashboard
+      // In landscape the list is already on screen, so stay here.
+      if (widget.closePage) nav.maybePop();
     } else {
       messenger.showSnackBar(SnackBar(content: Text(err)));
     }

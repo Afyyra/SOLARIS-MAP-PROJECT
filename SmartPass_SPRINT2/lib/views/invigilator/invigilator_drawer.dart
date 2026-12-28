@@ -13,7 +13,8 @@ class InvigilatorDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-            child: Column(
+            child: ListView(
+              padding: EdgeInsets.zero,
               children: [
                 Container(
                   width: double.infinity,
@@ -150,7 +151,7 @@ class InvigilatorDrawer extends StatelessWidget {
                   },
                 ),
 
-                const Spacer(),
+                const Divider(height: 1),
 
                 _drawerItem(
                   Icons.logout,

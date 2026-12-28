@@ -15,7 +15,11 @@ class ExamSlipDetailScreen extends StatefulWidget {
     super.key,
     required this.profile,
     required this.session,
+    this.embedded = false,
   });
+
+  /// True when shown beside the list in landscape.
+  final bool embedded;
 
   final UserProfile profile;
   final SlipSession session;
@@ -49,7 +53,9 @@ class _ExamSlipDetailScreenState extends State<ExamSlipDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppPalette.surface,
-      appBar: const AppHeader(title: 'Examination Slip', showBack: true),
+      appBar: widget.embedded
+          ? null
+          : const AppHeader(title: 'Examination Slip', showBack: true),
       body: Column(
         children: [
           Expanded(
