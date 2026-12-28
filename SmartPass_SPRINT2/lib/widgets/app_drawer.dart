@@ -4,6 +4,7 @@ import '../models/user_profile.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import 'profile_avatar.dart';
+import 'theme_switch_tile.dart';
 
 class DrawerItem {
   const DrawerItem(this.icon, this.label, this.onTap);
@@ -28,7 +29,6 @@ class AppDrawer extends StatelessWidget {
     }
 
     return Drawer(
-      backgroundColor: Colors.white,
       child: Column(
         children: [
           Container(
@@ -43,7 +43,14 @@ class AppDrawer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ProfileAvatar(size: 72, photoUrl: profile.photoUrl),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ProfileAvatar(size: 72, photoUrl: profile.photoUrl),
+                    const Spacer(),
+                    const ThemeSwitchTile(),
+                  ],
+                ),                
                 const SizedBox(height: 14),
                 Text(
                   profile.fullName.isEmpty ? 'User' : profile.fullName,
@@ -79,7 +86,7 @@ class AppDrawer extends StatelessWidget {
 
   Widget _tile(IconData icon, String label, VoidCallback onTap) => ListTile(
         leading: Icon(icon, color: AppColors.maroon),
-        title: Text(label, style: AppFonts.sans(size: 15, color: Colors.black)),
+        title: Text(label, style: const TextStyle(fontSize: 15)),
         onTap: onTap,
       );
 }

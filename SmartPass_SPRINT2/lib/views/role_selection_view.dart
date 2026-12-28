@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RoleSelectionView extends StatelessWidget {
@@ -8,7 +9,7 @@ class RoleSelectionView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30),

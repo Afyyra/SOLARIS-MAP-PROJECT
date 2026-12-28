@@ -1,4 +1,5 @@
 
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/exam.dart';
@@ -71,7 +72,7 @@ class _ExaminationDetailsViewState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
         backgroundColor: kExamMaroon,
         foregroundColor: Colors.white,
@@ -181,10 +182,10 @@ class _ExaminationDetailsViewState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.grey.shade300,
+          color: AppPalette.divider,
         ),
         boxShadow: [
           BoxShadow(
@@ -209,9 +210,9 @@ class _ExaminationDetailsViewState
 
           Text(
             exam.courseCode,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: Colors.black54,
+              color: AppPalette.textSoft,
             ),
           ),
 
@@ -301,7 +302,7 @@ class _ExaminationDetailsViewState
             vertical: 12,
           ),
           decoration: BoxDecoration(
-            color: Colors.grey.shade100,
+            color: AppPalette.fill,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
@@ -320,10 +321,10 @@ class _ExaminationDetailsViewState
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPalette.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.grey.shade300,
+          color: AppPalette.divider,
         ),
         boxShadow: [
           BoxShadow(
@@ -372,12 +373,12 @@ class _ExaminationDetailsViewState
 
           const SizedBox(height: 14),
 
-          const Center(
+          Center(
             child: Text(
               'Maximum quota: 2 students per gender',
               style: TextStyle(
                 fontSize: 12,
-                color: Colors.black54,
+                color: AppPalette.textSoft,
               ),
             ),
           ),
@@ -488,15 +489,15 @@ class _ExaminationDetailsViewState
             width: double.infinity,
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: AppPalette.fill,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Text(
+            child: Text(
               'No invigilators have been assigned '
               'to this examination yet.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.black54,
+                color: AppPalette.textSoft,
                 fontSize: 13,
               ),
             ),
@@ -506,10 +507,10 @@ class _ExaminationDetailsViewState
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppPalette.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: Colors.grey.shade300,
+              color: AppPalette.divider,
             ),
             boxShadow: [
               BoxShadow(
@@ -569,9 +570,9 @@ class _ExaminationDetailsViewState
                             universityId.isEmpty
                                 ? 'University ID unavailable'
                                 : universityId,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Colors.black54,
+                              color: AppPalette.textSoft,
                             ),
                           ),
                         ],

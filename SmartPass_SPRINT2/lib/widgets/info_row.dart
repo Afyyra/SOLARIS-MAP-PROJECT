@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -39,7 +40,7 @@ class InfoRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   value.isEmpty ? '—' : value,
-                  style: AppFonts.serif(size: 17, color: AppColors.maroon),
+                  style: AppFonts.serif(size: 17, color: AppPalette.accent),
                 ),
               ],
             ),

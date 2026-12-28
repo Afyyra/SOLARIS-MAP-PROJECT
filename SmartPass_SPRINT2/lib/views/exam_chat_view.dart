@@ -1,4 +1,5 @@
 
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -136,7 +137,7 @@ class _ExamChatViewState extends State<ExamChatView> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
         backgroundColor: kExamChatMaroon,
         foregroundColor: Colors.white,
@@ -191,7 +192,7 @@ class _ExamChatViewState extends State<ExamChatView> {
                 final messages = snapshot.data?.docs ?? [];
 
                 if (messages.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Column(
@@ -216,7 +217,7 @@ class _ExamChatViewState extends State<ExamChatView> {
                             'fellow invigilators.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.black54,
+                              color: AppPalette.textSoft,
                               fontSize: 13,
                             ),
                           ),
@@ -261,7 +262,7 @@ class _ExamChatViewState extends State<ExamChatView> {
                         decoration: BoxDecoration(
                           color: isMine
                               ? kExamChatMaroon
-                              : Colors.grey.shade200,
+                              : AppPalette.fill,
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Column(
@@ -271,8 +272,8 @@ class _ExamChatViewState extends State<ExamChatView> {
                             if (!isMine) ...[
                               Text(
                                 senderName,
-                                style: const TextStyle(
-                                  color: kExamChatMaroon,
+                                style: TextStyle(
+                                  color: AppPalette.accent,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 12,
                                 ),
@@ -284,7 +285,7 @@ class _ExamChatViewState extends State<ExamChatView> {
                               style: TextStyle(
                                 color: isMine
                                     ? Colors.white
-                                    : Colors.black87,
+                                    : AppPalette.text,
                                 fontSize: 14,
                               ),
                             ),
@@ -296,7 +297,7 @@ class _ExamChatViewState extends State<ExamChatView> {
                                 style: TextStyle(
                                   color: isMine
                                       ? Colors.white70
-                                      : Colors.black54,
+                                      : AppPalette.textSoft,
                                   fontSize: 10,
                                 ),
                               ),
@@ -314,10 +315,10 @@ class _ExamChatViewState extends State<ExamChatView> {
           Container(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppPalette.surface,
               border: Border(
                 top: BorderSide(
-                  color: Colors.grey.shade300,
+                  color: AppPalette.divider,
                 ),
               ),
             ),
@@ -335,7 +336,7 @@ class _ExamChatViewState extends State<ExamChatView> {
                       decoration: InputDecoration(
                         hintText: 'Type a message...',
                         filled: true,
-                        fillColor: Colors.grey.shade100,
+                        fillColor: AppPalette.fill,
                         contentPadding:
                             const EdgeInsets.symmetric(
                           horizontal: 16,

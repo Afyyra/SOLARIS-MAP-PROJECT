@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -107,7 +108,7 @@ class _StudentLoginViewState extends State<StudentLoginView> {
     final viewModel = context.watch<AuthViewModel>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 30),

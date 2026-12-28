@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/exam.dart';
@@ -31,7 +32,7 @@ class ExamSlipScreen extends StatelessWidget {
           style: AppFonts.serif(size: 18, color: AppColors.charcoal),
         ),
         const SizedBox(height: 6),
-        const Divider(color: AppColors.divider, height: 1),
+        Divider(color: AppPalette.divider, height: 1),
         const SizedBox(height: 16),
         for (final s in sampleSlipSessions)
           Padding(

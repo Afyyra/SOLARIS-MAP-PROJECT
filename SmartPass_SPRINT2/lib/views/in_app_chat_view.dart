@@ -1,4 +1,5 @@
 
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,7 +17,7 @@ class InAppChatView extends StatelessWidget {
     final uid = FirebaseAuth.instance.currentUser?.uid;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
         backgroundColor: kChatMaroon,
         foregroundColor: Colors.white,
@@ -60,7 +61,7 @@ class InAppChatView extends StatelessWidget {
                 final documents = snapshot.data?.docs ?? [];
 
                 if (documents.isEmpty) {
-                  return const Center(
+                  return Center(
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: Column(
@@ -86,7 +87,7 @@ class InAppChatView extends StatelessWidget {
                             'to an examination.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: Colors.black54,
+                              color: AppPalette.textSoft,
                               fontSize: 13,
                             ),
                           ),
@@ -107,13 +108,13 @@ class InAppChatView extends StatelessWidget {
                     final exam = exams[index];
 
                     return Card(
-                      color: Colors.white,
+                      color: AppPalette.surface,
                       elevation: 2,
                       margin: const EdgeInsets.only(bottom: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                         side: BorderSide(
-                          color: Colors.grey.shade200,
+                          color: AppPalette.fill,
                         ),
                       ),
                       child: ListTile(

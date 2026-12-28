@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -17,7 +18,7 @@ class WaitingListView extends StatelessWidget {
     final vm = context.watch<WaitingListViewModel>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: breakAppBar(context, 'Waiting List'),
       body: vm.loading
           ? const Center(
@@ -84,9 +85,9 @@ class _QuotaBanner extends StatelessWidget {
 
     return Row(
       children: [
-        chip('Female', BreakColors.pinkSoft, BreakColors.maroon),
+        chip('Female', AppPalette.pinkSoft, BreakColors.maroon),
         const SizedBox(width: 10),
-        chip('Male', BreakColors.blueSoft, const Color(0xFF2F55B8)),
+        chip('Male', AppPalette.blueSoft, const Color(0xFF2F55B8)),
       ],
     );
   }
@@ -115,8 +116,8 @@ class _QueueSection extends StatelessWidget {
             children: [
               Text(
                 '$gender queue (${queue.length})',
-                style: const TextStyle(
-                  color: BreakColors.maroon,
+                style: TextStyle(
+                  color: AppPalette.accent,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
@@ -125,7 +126,7 @@ class _QueueSection extends StatelessWidget {
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: BreakColors.maroon,
-                  disabledBackgroundColor: BreakColors.divider,
+                  disabledBackgroundColor: AppPalette.divider,
                   visualDensity: VisualDensity.compact,
                 ),
                 onPressed: vm.canCallNext(gender)
@@ -144,11 +145,11 @@ class _QueueSection extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           if (queue.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(4, 4, 4, 6),
               child: Text(
                 'No one waiting',
-                style: TextStyle(color: Colors.black54, fontSize: 12),
+                style: TextStyle(color: AppPalette.textSoft, fontSize: 12),
               ),
             )
           else
@@ -235,7 +236,7 @@ class _WaitingTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: const Color(0xFFEDEDED),
+        color: AppPalette.fill,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -269,9 +270,9 @@ class _WaitingTile extends StatelessWidget {
                 ),
                 Text(
                   'Waiting ${mmss(vm.waitedFor(entry))}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: BreakColors.maroon,
+                    color: AppPalette.accent,
                   ),
                 ),
               ],

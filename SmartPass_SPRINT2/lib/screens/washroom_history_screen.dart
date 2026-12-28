@@ -1,4 +1,5 @@
 
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/user_profile.dart';
@@ -160,11 +161,11 @@ class _WashroomHistoryScreenState
                           ),
                           selected: selected,
                           selectedColor: AppColors.maroon,
-                          backgroundColor: Colors.grey.shade200,
+                          backgroundColor: AppPalette.fill,
                           labelStyle: TextStyle(
                             color: selected
                                 ? Colors.white
-                                : Colors.black87,
+                                : AppPalette.text,
                             fontWeight: FontWeight.w600,
                           ),
                           onSelected: (_) {
@@ -237,7 +238,7 @@ class _WeekdaySection extends StatelessWidget {
             style: AppFonts.serif(
               size: 19,
               weight: FontWeight.w700,
-              color: Colors.black87,
+              color: AppPalette.text,
             ),
           ),
         ),
@@ -291,7 +292,7 @@ class _BreakCard extends StatelessWidget {
         vertical: 17,
       ),
       decoration: BoxDecoration(
-        color: Colors.grey.shade200,
+        color: AppPalette.fill,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
@@ -302,7 +303,7 @@ class _BreakCard extends StatelessWidget {
             style: AppFonts.serif(
               size: 17,
               weight: FontWeight.w700,
-              color: Colors.black87,
+              color: AppPalette.text,
             ),
           ),
 
@@ -315,7 +316,7 @@ class _BreakCard extends StatelessWidget {
             style: AppFonts.sans(
               size: 13,
               weight: FontWeight.w600,
-              color: Colors.black54,
+              color: AppPalette.textSoft,
             ),
           ),
 
@@ -325,7 +326,7 @@ class _BreakCard extends StatelessWidget {
               item.studentName,
               style: AppFonts.sans(
                 size: 12,
-                color: Colors.black54,
+                color: AppPalette.textSoft,
               ),
             ),
           ],
@@ -345,7 +346,7 @@ class _BreakCard extends StatelessWidget {
                 style: AppFonts.sans(
                   size: 14,
                   weight: FontWeight.w700,
-                  color: Colors.black87,
+                  color: AppPalette.text,
                 ),
               ),
             ],

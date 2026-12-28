@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -187,7 +188,7 @@ class _StudentRegisterViewState extends State<StudentRegisterView> {
     final viewModel = context.watch<AuthViewModel>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 30),
@@ -324,7 +325,7 @@ class _StudentRegisterViewState extends State<StudentRegisterView> {
                     ),
                   ),
                   icon: const Icon(Icons.arrow_drop_down, color: Color(0xFFA00000)),
-                  style: const TextStyle(fontSize: 13, color: Colors.black),
+                  style: TextStyle(fontSize: 13, color: AppPalette.text),
                   items: ['Female', 'Male'].map((String value) {
                     return DropdownMenuItem<String>(  // <-- Removed 'const' here
                       value: value,

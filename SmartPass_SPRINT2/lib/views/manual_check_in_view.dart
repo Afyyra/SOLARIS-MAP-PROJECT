@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/manual_check_in_viewmodel.dart';
@@ -29,7 +30,7 @@ class _ManualCheckInViewState extends State<ManualCheckInView> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
         backgroundColor: const Color(0xFF990000),
         foregroundColor: Colors.white,
@@ -42,7 +43,7 @@ class _ManualCheckInViewState extends State<ManualCheckInView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('New Log', style: TextStyle(fontSize: 20, color: Colors.black54)),
+              Text('New Log', style: TextStyle(fontSize: 20, color: AppPalette.textSoft)),
               const SizedBox(height: 20),
               
               // Maroon Card
@@ -166,7 +167,7 @@ class _ManualCheckInViewState extends State<ManualCheckInView> {
         : (isNotFound ? 'The entered Matric Number does not\nexist in our records.' : null);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(30.0),
@@ -179,7 +180,7 @@ class _ManualCheckInViewState extends State<ManualCheckInView> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF990000),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black, width: 2),
+                  border: Border.all(color: AppPalette.text, width: 2),
                 ),
                 child: Icon(icon, color: Colors.white, size: 70),
               ),

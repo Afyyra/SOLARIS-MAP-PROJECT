@@ -6,6 +6,7 @@ import '../models/break_record.dart';
 import '../models/invigilator_model.dart';
 import '../models/waiting_entry.dart';
 import '../services/break_monitoring_service.dart';
+import '../services/firestore_service.dart';
 import '../services/waiting_list_service.dart';
 
 /// Same exam id that Manual Check-In writes to.
@@ -142,6 +143,11 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
       detail,
     ];
   }
+
+  /// Sends an alert to the exam chat.
+  Future<void> sendAlert(String message) => FirestoreService.instance
+      .sendChatAlert(examId: examId, message: message);
+
   bool _sessionEnded = false;
   bool get sessionEnded => _sessionEnded;
 
@@ -156,5 +162,3 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
     return endedCount;
   }
 }
-
-  

@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../viewmodels/hall_movement_viewmodel.dart';
@@ -14,7 +15,7 @@ class HallMovementView extends StatelessWidget {
     const maroon = Color(0xFF990000);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: AppBar(
         backgroundColor: maroon,
         foregroundColor: Colors.white,
@@ -64,7 +65,7 @@ class _YearSelectionScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text('2026/2027 - 1', style: TextStyle(fontSize: 18, color: Colors.black54)),
+        Text('2026/2027 - 1', style: TextStyle(fontSize: 18, color: AppPalette.textSoft)),
         const SizedBox(height: 20),
         ...vm.years.map((year) => Padding(
           padding: const EdgeInsets.only(bottom: 15),
@@ -94,7 +95,7 @@ class _CourseSelectionScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text('Courses', style: TextStyle(fontSize: 18, color: Colors.black54)),
+        Text('Courses', style: TextStyle(fontSize: 18, color: AppPalette.textSoft)),
         const SizedBox(height: 20),
         ...vm.dynamicCourses.map((examId) => Padding(
           padding: const EdgeInsets.only(bottom: 15),
@@ -135,7 +136,7 @@ class _CourseLogsScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('Completed Log', style: TextStyle(fontSize: 18, color: Colors.black54)),
+            Text('Completed Log', style: TextStyle(fontSize: 18, color: AppPalette.textSoft)),
             const SizedBox(height: 15),
             ...logs.map((log) => _buildLogCard(log)),
           ],
@@ -166,28 +167,28 @@ class _CourseLogsScreen extends StatelessWidget {
               ),
               Text(
                 'Seat No.: ${log.seatNumber}',
-                style: const TextStyle(fontSize: 12, color: Colors.black87),
+                style: TextStyle(fontSize: 12, color: AppPalette.text),
               ),
             ],
           ),
           const SizedBox(height: 4),
           Text(
             '${log.studentId} · ${log.hall}',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(fontSize: 12, color: AppPalette.textSoft),
           ),
           const SizedBox(height: 4),
           Text(
             'Invigilator: ${log.approvedBy}',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(fontSize: 12, color: AppPalette.textSoft),
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.access_time, size: 14, color: Colors.black54),
+              Icon(Icons.access_time, size: 14, color: AppPalette.textSoft),
               const SizedBox(width: 4),
               Text(
                 '${formatDate(log.outAt)} · ${formatTime(log.outAt)} - ${log.inAt != null ? formatTime(log.inAt!) : "OUT"}',
-                style: const TextStyle(fontSize: 12, color: Colors.black87),
+                style: TextStyle(fontSize: 12, color: AppPalette.text),
               ),
               if (isOvertime) ...[
                 const SizedBox(width: 8),

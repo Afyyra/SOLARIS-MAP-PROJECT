@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_palette.dart';
 
 /// Colours sampled from the wireframes.
 class AppColors {
@@ -19,24 +20,24 @@ class AppFonts {
   static TextStyle serif({
     double size = 16,
     FontWeight weight = FontWeight.w400,
-    Color color = AppColors.maroon,
+    Color? color,
     double? height,
   }) => TextStyle(
     fontSize: size,
     fontWeight: weight,
-    color: color,
+    color: color ?? AppPalette.accent,
     height: height,
   );
 
   static TextStyle sans({
     double size = 14,
     FontWeight weight = FontWeight.w400,
-    Color color = Colors.black87,
+    Color? color,
     double? height,
   }) => TextStyle(
     fontSize: size,
     fontWeight: weight,
-    color: color,
+    color: color ?? AppPalette.text,
     height: height,
   );
 }

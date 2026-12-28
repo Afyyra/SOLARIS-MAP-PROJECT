@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -67,7 +68,7 @@ class BreakDetailBody extends StatelessWidget {
     final overtimeNow = b != null && b.isActive && vm.isOvertime;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: breakAppBar(
         context,
         'Break Detail',
@@ -98,7 +99,7 @@ class BreakDetailBody extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 20),
           children: [
             _StudentHeader(b: b),
-            const Divider(height: 1, color: BreakColors.divider),
+            Divider(height: 1, color: AppPalette.divider),
             const SizedBox(height: 14),
             if (b.isActive) ...[
               Center(child: StatusPill(overtime: overtimeNow)),
@@ -112,11 +113,11 @@ class BreakDetailBody extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              const Divider(height: 1, color: BreakColors.divider),
+              Divider(height: 1, color: AppPalette.divider),
               const SizedBox(height: 6),
               if (overtimeNow) ..._overtimeRows(vm, b) else ..._normalRows(b),
               const SizedBox(height: 8),
-              const Divider(height: 1, color: BreakColors.divider),
+              Divider(height: 1, color: AppPalette.divider),
               const SizedBox(height: 18),
               _Actions(overtime: overtimeNow),
             ] else
@@ -161,7 +162,7 @@ class BreakDetailBody extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 14),
-      const Divider(height: 1, color: BreakColors.divider),
+      Divider(height: 1, color: AppPalette.divider),
       const SizedBox(height: 6),
       DetailRow('Time out', Text(formatTime(b.outAt))),
       if (b.inAt != null) DetailRow('Time in', Text(formatTime(b.inAt!))),
@@ -318,11 +319,11 @@ class _NoteFieldState extends State<_NoteField> {
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: BreakColors.divider),
+            borderSide: BorderSide(color: AppPalette.divider),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: BreakColors.divider),
+            borderSide: BorderSide(color: AppPalette.divider),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
@@ -385,7 +386,7 @@ class _Actions extends StatelessWidget {
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: BreakColors.maroon,
-                  side: const BorderSide(color: BreakColors.divider),
+                  side: BorderSide(color: AppPalette.divider),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -416,7 +417,7 @@ Future<void> showEndSessionSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppPalette.surface,
     barrierColor: Colors.black54,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -497,7 +498,7 @@ class _EndSessionSheetState extends State<_EndSessionSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: BreakColors.divider,
+                color: AppPalette.divider,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -521,8 +522,8 @@ class _EndSessionSheetState extends State<_EndSessionSheet> {
               ),
               Text(
                 '${mmss(vm.elapsed, padMinutes: true)} so far',
-                style: const TextStyle(
-                  color: BreakColors.maroon,
+                style: TextStyle(
+                  color: AppPalette.accent,
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
@@ -547,18 +548,18 @@ class _EndSessionSheetState extends State<_EndSessionSheet> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: selected ? BreakColors.maroon : Colors.white,
+                    color: selected ? BreakColors.maroon : AppPalette.surface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: selected
                           ? BreakColors.maroon
-                          : BreakColors.divider,
+                          : AppPalette.divider,
                     ),
                   ),
                   child: Text(
                     r,
                     style: TextStyle(
-                      color: selected ? Colors.white : BreakColors.maroon,
+                      color: selected ? Colors.white : AppPalette.accent,
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -597,11 +598,11 @@ class _EndSessionSheetState extends State<_EndSessionSheet> {
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: BreakColors.divider),
+                borderSide: BorderSide(color: AppPalette.divider),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(color: BreakColors.divider),
+                borderSide: BorderSide(color: AppPalette.divider),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -618,7 +619,7 @@ class _EndSessionSheetState extends State<_EndSessionSheet> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: BreakColors.maroon,
-                      side: const BorderSide(color: BreakColors.divider),
+                      side: BorderSide(color: AppPalette.divider),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -687,7 +688,7 @@ class _Message extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.black54, fontSize: 15),
+              style: TextStyle(color: AppPalette.textSoft, fontSize: 15),
             ),
           ],
         ),

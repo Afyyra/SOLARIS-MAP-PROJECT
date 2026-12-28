@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -61,7 +62,7 @@ class ActiveOutView extends StatelessWidget {
     final vm = context.watch<BreakMonitoringViewModel>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: breakAppBar(context, 'Active Out'),
       bottomNavigationBar: const BreakBottomNav(),
       body: SwipeEndSession(
@@ -75,13 +76,13 @@ class ActiveOutView extends StatelessWidget {
                 children: [
                   if (vm.error != null) _ErrorBanner(vm.error!),
                   _QuotaTiles(vm: vm),
-                  const Divider(height: 1, color: BreakColors.divider),
+                  Divider(height: 1, color: AppPalette.divider),
                   _LongestAverage(vm: vm),
-                  const Divider(height: 1, color: BreakColors.divider),
+                  Divider(height: 1, color: AppPalette.divider),
                   _GenderSegment(vm: vm),
                   const SizedBox(height: 4),
                   ..._studentSections(context, vm),
-                  const Divider(height: 24, color: BreakColors.divider),
+                  Divider(height: 24, color: AppPalette.divider),
                   const Center(
                     child: Text(
                       'Tap a student to open the detail\nSwipe left to End Session · Long-press to alert',
@@ -189,11 +190,11 @@ class ActiveOutView extends StatelessWidget {
     return [
       if (showFemale) ...section('Female', vm.activeFemale),
       if (showFemale && showMale)
-        const Divider(
+        Divider(
           height: 8,
           indent: 16,
           endIndent: 16,
-          color: BreakColors.divider,
+          color: AppPalette.divider,
         ),
       if (showMale) ...section('Male', vm.activeMale),
     ];
@@ -222,7 +223,7 @@ class _QuotaTiles extends StatelessWidget {
               note: vm.activeOvertime > 0
                   ? '${vm.activeOvertime} overtime'
                   : 'on time',
-              background: const Color(0xFFF6F6F6),
+              background: AppPalette.fill,
             ),
           ),
           const SizedBox(width: 8),
@@ -231,7 +232,7 @@ class _QuotaTiles extends StatelessWidget {
               label: 'Female',
               value: '${vm.femaleOut}/${vm.quota}',
               note: vm.femaleFull ? 'Full' : '${vm.femaleFree} free',
-              background: BreakColors.pinkSoft,
+              background: AppPalette.pinkSoft,
             ),
           ),
           const SizedBox(width: 8),
@@ -240,7 +241,7 @@ class _QuotaTiles extends StatelessWidget {
               label: 'Male',
               value: '${vm.maleOut}/${vm.quota}',
               note: vm.maleFull ? 'Full' : '${vm.maleFree} free',
-              background: BreakColors.blueSoft,
+              background: AppPalette.blueSoft,
             ),
           ),
         ],
@@ -277,16 +278,16 @@ class _Tile extends StatelessWidget {
           ),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w700,
-              color: Colors.black87,
+              color: AppPalette.text,
             ),
           ),
           Text(
             note,
-            style: const TextStyle(
-              color: BreakColors.maroon,
+            style: TextStyle(
+              color: AppPalette.accent,
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
             ),
@@ -325,7 +326,7 @@ class _LongestAverage extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          item('Longest', mmss(vm.longestActive), Colors.black87),
+          item('Longest', mmss(vm.longestActive), AppPalette.text),
           item('Average', mmss(vm.averageActive), BreakColors.maroon),
         ],
       ),
@@ -355,7 +356,7 @@ class _GenderSegment extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                color: selected ? Colors.white : Colors.black54,
+                color: selected ? Colors.white : AppPalette.textSoft,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 14,
               ),
@@ -369,7 +370,7 @@ class _GenderSegment extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Container(
         decoration: BoxDecoration(
-          color: BreakColors.segmentBg,
+          color: AppPalette.fill,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -394,12 +395,12 @@ class _ErrorBanner extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: BreakColors.pinkSoft,
+        color: AppPalette.pinkSoft,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         'Could not load live data: $message',
-        style: const TextStyle(color: BreakColors.maroon, fontSize: 12),
+        style: TextStyle(color: AppPalette.accent, fontSize: 12),
       ),
     );
   }

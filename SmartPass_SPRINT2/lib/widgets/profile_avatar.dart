@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -21,8 +22,8 @@ class ProfileAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(
-        color: AppColors.placeholder,
+      decoration: BoxDecoration(
+        color: AppPalette.fill,
         shape: BoxShape.circle,
       ),
       clipBehavior: Clip.antiAlias,

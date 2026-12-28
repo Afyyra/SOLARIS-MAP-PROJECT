@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/exam_slip_data.dart';
@@ -47,7 +48,7 @@ class _ExamSlipDetailScreenState extends State<ExamSlipDetailScreen> {
     final s = widget.session;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: const AppHeader(title: 'Examination Slip', showBack: true),
       body: Column(
         children: [
@@ -60,7 +61,7 @@ class _ExamSlipDetailScreenState extends State<ExamSlipDetailScreen> {
                   style: AppFonts.serif(size: 20, color: AppColors.charcoal),
                 ),
                 const SizedBox(height: 6),
-                const Divider(color: AppColors.divider, height: 1),
+                Divider(color: AppPalette.divider, height: 1),
                 const SizedBox(height: 14),
                 _RegistrationCard(profile: p, session: s),
                 const SizedBox(height: 16),
@@ -141,7 +142,7 @@ class _RegistrationCard extends StatelessWidget {
       weight: header ? FontWeight.w700 : FontWeight.w400,
     );
     return Container(
-      color: header ? AppColors.placeholder : null,
+      color: header ? AppPalette.fill : null,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +166,7 @@ class _RegistrationCard extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider, width: 1.5),
+        border: Border.all(color: AppPalette.divider, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,7 +197,7 @@ class _RegistrationCard extends StatelessWidget {
           _row('Code', 'Course Title', 'Sec', 'Credit', header: true),
           for (final c in session.courses)
             _row(c.code, c.title, c.section, '${c.credits}'),
-          const Divider(color: AppColors.divider, height: 14),
+          Divider(color: AppPalette.divider, height: 14),
           Align(
             alignment: Alignment.centerRight,
             child: Text(

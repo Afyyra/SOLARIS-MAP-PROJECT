@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -24,7 +25,7 @@ class TotalBreaksView extends StatelessWidget {
     final vm = context.watch<BreakMonitoringViewModel>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppPalette.surface,
       appBar: breakAppBar(
         context,
         'Total Breaks',
@@ -48,14 +49,14 @@ class TotalBreaksView extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 16),
               children: [
                 _ContextChip(vm: vm),
-                const Divider(height: 1, color: BreakColors.divider),
+                Divider(height: 1, color: AppPalette.divider),
                 _Headline(vm: vm),
-                const Divider(height: 1, color: BreakColors.divider),
+                Divider(height: 1, color: AppPalette.divider),
                 _Stats(vm: vm),
-                const Divider(height: 1, color: BreakColors.divider),
+                Divider(height: 1, color: AppPalette.divider),
                 const SectionLabel('Peak times', bold: true),
                 _PeakChart(buckets: vm.peakTimes),
-                const Divider(height: 1, color: BreakColors.divider),
+                Divider(height: 1, color: AppPalette.divider),
                 const SectionLabel('Finished breaks'),
                 if (vm.finished.isEmpty)
                   const Padding(
@@ -108,15 +109,15 @@ class _ContextChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           decoration: BoxDecoration(
-            color: const Color(0xFFF0F0F0),
+            color: AppPalette.fill,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
             'Today · ${vm.courseCode} · ${vm.hall}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Colors.black54,
+              color: AppPalette.textSoft,
             ),
           ),
         ),
@@ -142,11 +143,11 @@ class _Headline extends StatelessWidget {
               children: [
                 Text(
                   '${vm.totalToday}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 42,
                     height: 1.1,
                     fontWeight: FontWeight.w800,
-                    color: Colors.black87,
+                    color: AppPalette.text,
                   ),
                 ),
                 const Text(
@@ -190,7 +191,7 @@ class _Stats extends StatelessWidget {
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.w700,
-              color: color ?? Colors.black87,
+              color: color ?? AppPalette.text,
             ),
           ),
         ],

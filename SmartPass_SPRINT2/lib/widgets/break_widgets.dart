@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -70,11 +71,11 @@ class InitialsAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CircleAvatar(
       radius: radius,
-      backgroundColor: BreakColors.pinkSoft,
+      backgroundColor: AppPalette.pinkSoft,
       child: Text(
         initials,
         style: TextStyle(
-          color: BreakColors.maroon,
+          color: AppPalette.accent,
           fontWeight: FontWeight.w700,
           fontSize: radius * 0.72,
         ),
@@ -93,7 +94,7 @@ class TimePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = grey
-        ? const Color(0xFFF0F0F0)
+        ? AppPalette.fill
         : dark
         ? BreakColors.darkMaroon
         : BreakColors.maroon;
@@ -106,7 +107,7 @@ class TimePill extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          color: grey ? Colors.black87 : Colors.white,
+          color: grey ? AppPalette.text : Colors.white,
           fontWeight: FontWeight.w700,
           fontSize: 14,
           fontFeatures: const [FontFeature.tabularFigures()],
@@ -173,10 +174,10 @@ class BreakStudentRow extends StatelessWidget {
                       ),
                       children: [
                         if (overtime)
-                          const TextSpan(
+                          TextSpan(
                             text: ' · Overtime',
                             style: TextStyle(
-                              color: BreakColors.maroon,
+                              color: AppPalette.accent,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -207,7 +208,7 @@ class SectionLabel extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          color: bold ? Colors.black87 : BreakColors.grey,
+          color: bold ? AppPalette.text : BreakColors.grey,
           fontSize: bold ? 15 : 13,
           fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
         ),
@@ -236,7 +237,7 @@ class DetailRow extends StatelessWidget {
           const Spacer(),
           DefaultTextStyle.merge(
             style: TextStyle(
-              color: valueColor ?? Colors.black87,
+              color: valueColor ?? AppPalette.text,
               fontWeight: FontWeight.w700,
               fontSize: 14.5,
             ),
@@ -287,8 +288,8 @@ class BreakBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: BreakColors.divider)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: AppPalette.divider)),
         ),
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -347,7 +348,7 @@ class _DonutPainter extends CustomPainter {
         0,
         2 * pi,
         false,
-        paint..color = BreakColors.divider,
+        paint..color = AppPalette.divider,
       );
       return;
     }
@@ -403,10 +404,10 @@ class ElapsedRing extends StatelessWidget {
             children: [
               Text(
                 center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.w700,
-                  color: Colors.black87,
+                  color: AppPalette.text,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
@@ -414,7 +415,7 @@ class ElapsedRing extends StatelessWidget {
                 caption,
                 style: TextStyle(
                   fontSize: overtime ? 14 : 14,
-                  color: overtime ? BreakColors.maroon : BreakColors.grey,
+                  color: overtime ? AppPalette.accent : BreakColors.grey,
                   fontWeight: overtime ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
@@ -450,7 +451,7 @@ class _RingPainter extends CustomPainter {
       );
       return;
     }
-    canvas.drawArc(rect, 0, 2 * pi, false, paint..color = BreakColors.divider);
+    canvas.drawArc(rect, 0, 2 * pi, false, paint..color = AppPalette.divider);
     canvas.drawArc(
       rect,
       -pi / 2,
@@ -476,15 +477,15 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final neutral = label != null;
     final fg = neutral
-        ? Colors.black54
+        ? AppPalette.textSoft
         : overtime
         ? Colors.white
         : BreakColors.maroon;
     final bg = neutral
-        ? const Color(0xFFF0F0F0)
+        ? AppPalette.fill
         : overtime
         ? BreakColors.maroon
-        : BreakColors.pinkSoft;
+        : AppPalette.pinkSoft;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
@@ -522,7 +523,7 @@ class CheckedValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = checked ? Colors.black87 : BreakColors.maroon;
+    final color = checked ? AppPalette.text : BreakColors.maroon;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

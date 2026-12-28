@@ -1,3 +1,4 @@
+import '../theme/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/exam.dart';
@@ -109,7 +110,7 @@ class ExamInfoScreen extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppPalette.surface,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -117,7 +118,7 @@ class ExamInfoScreen extends StatelessWidget {
                           style: AppFonts.sans(
                             size: 14,
                             weight: FontWeight.w700,
-                            color: AppColors.maroon,
+                            color: AppPalette.accent,
                           ),
                         ),
                       ),
