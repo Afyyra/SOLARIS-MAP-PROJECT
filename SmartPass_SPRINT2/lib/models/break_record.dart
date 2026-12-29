@@ -90,6 +90,10 @@ class BreakRecord {
   }
 
   /// Live time out of hall for an active break, total time for a finished one.
+  // [COUNTDOWN-TIMER] Default washroom break limit (15 minutes).
+  static const Duration defaultLimit = Duration(minutes: 15);
+
+  /// Live time out of hall for an active break, total time for a finished one.
   Duration elapsed(DateTime now) {
     if (durationSeconds != null) return Duration(seconds: durationSeconds!);
     final end = inAt ?? now;
@@ -97,6 +101,27 @@ class BreakRecord {
     return d.isNegative ? Duration.zero : d;
   }
 
+  /// [COUNTDOWN-TIMER] Time remaining from [limit] down to 0:00.
+  Duration remaining(DateTime now, [Duration limit = defaultLimit]) {
+    final left = limit - elapsed(now);
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// [COUNTDOWN-TIMER] Extra time spent past [limit] (when overtime).
+  Duration overBy(DateTime now, [Duration limit = defaultLimit]) {
+    final extra = elapsed(now) - limit;
+    return extra.isNegative ? Duration.zero : extra;
+  }
+
+  /// [COUNTDOWN-TIMER] True once 15 minutes have finished (changed > to >=).
   bool isOvertime(DateTime now, Duration limit) =>
-      flag == 'Overtime' || elapsed(now) > limit;
+      flag == 'Overtime' || elapsed(now) >= limit;
+
+  /// [COUNTDOWN-TIMER] Formatted countdown string: "14:59" -> "0:00".
+  String countdownText(DateTime now, [Duration limit = defaultLimit]) {
+    final r = remaining(now, limit);
+    final m = r.inMinutes;
+    final s = (r.inSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
 }

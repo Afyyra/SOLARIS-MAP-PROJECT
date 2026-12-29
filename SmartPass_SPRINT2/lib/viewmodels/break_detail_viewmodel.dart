@@ -51,15 +51,22 @@ class BreakDetailViewModel extends ChangeNotifier {
 
   DateTime get now => DateTime.now();
   Duration get elapsed => _record?.elapsed(now) ?? Duration.zero;
+  // [COUNTDOWN-TIMER] Remaining time from 15:00 down to 0:00.
+  Duration get remaining =>
+      _record?.remaining(now, overtimeLimit) ?? overtimeLimit;
+  // [COUNTDOWN-TIMER] Formatted countdown string ("14:53", "0:00").
+  String get countdownText =>
+      _record?.countdownText(now, overtimeLimit) ?? '15:00';
   bool get isActive => _record?.isActive ?? false;
   bool get isOvertime => _record?.isOvertime(now, overtimeLimit) ?? false;
   Duration get overBy =>
       elapsed > overtimeLimit ? elapsed - overtimeLimit : Duration.zero;
 
-  /// 0..1 of the time limit, for the ring.
+  /// [COUNTDOWN-TIMER] 1.0 -> 0.0 of the time limit, so the ring empties
+  /// as time runs out.
   double get progress => overtimeLimit.inSeconds == 0
       ? 0
-      : elapsed.inSeconds / overtimeLimit.inSeconds;
+      : (remaining.inSeconds / overtimeLimit.inSeconds).clamp(0.0, 1.0);
 
   void _listen(Stream<BreakRecord?> stream) {
     _sub = stream.listen(

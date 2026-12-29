@@ -39,6 +39,7 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
             }, onError: (Object _) {});
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       _now = DateTime.now();
+      _checkAndTriggerOvertimeAlerts(); // [COUNTDOWN-TIMER]
       notifyListeners();
     });
   }
@@ -52,12 +53,35 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
   List<WaitingEntry> _waiting = const [];
   DateTime _now = DateTime.now();
 
+  // [COUNTDOWN-TIMER] Tracks breaks already auto-alerted so we don't spam chat.
+  final Set<String> _alertedBreakIds = {};
+
   @override
   void dispose() {
     _breaksSub?.cancel();
     _waitingSub?.cancel();
     _ticker?.cancel();
     super.dispose();
+  }
+
+  // [COUNTDOWN-TIMER] Automatically sends the overtime alert when 15:00 hits 0:00.
+  void _checkAndTriggerOvertimeAlerts() {
+    for (final b in _breaks) {
+      if (!b.isActive) continue;
+      final isNowOvertime = b.isOvertime(_now, overtimeLimit);
+      final alreadyAlerted = b.alertSent || _alertedBreakIds.contains(b.id);
+
+      if (isNowOvertime && !alreadyAlerted) {
+        _alertedBreakIds.add(b.id);
+        final elapsed = b.elapsed(_now);
+        BreakMonitoringService.instance
+            .sendOvertimeAlert(b, elapsed)
+            .catchError((Object e) {
+              // Retry on a future tick if Firestore/chat write fails.
+              _alertedBreakIds.remove(b.id);
+            });
+      }
+    }
   }
 
   static String _mmss(Duration d) {
@@ -95,7 +119,8 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
         (b) => ActiveStudent(
           name: b.studentName,
           matric: b.studentId,
-          timer: _mmss(_now.difference(b.outAt)),
+          // [COUNTDOWN-TIMER] Counts down 15:00 -> 0:00
+          timer: b.countdownText(_now, overtimeLimit),
           overTime: b.isOvertime(_now, overtimeLimit),
           isFemale: b.gender == 'Female',
           breakId: b.id,

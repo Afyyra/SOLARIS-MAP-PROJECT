@@ -116,8 +116,9 @@ class BreakDetailBody extends StatelessWidget {
                 child: ElapsedRing(
                   progress: vm.progress,
                   overtime: overtimeNow,
-                  center: mmss(vm.elapsed, padMinutes: true),
-                  caption: overtimeNow ? '+${mmss(vm.overBy)} over' : 'elapsed',
+                  // [COUNTDOWN-TIMER] Show countdown (15:00 -> 0:00)
+                  center: vm.isOvertime ? '0:00' : mmss(vm.remaining, padMinutes: true),
+                  caption: vm.isOvertime ? 'overtime' : 'remaining',
                 ),
               ),
               const SizedBox(height: 14),

@@ -100,7 +100,8 @@ Future<void> _endSession(BuildContext context) async {
 
     Widget row(BreakRecord b) {
       final over = vm.isOvertime(b);
-      final elapsed = mmss(b.elapsed(vm.now));
+      // [COUNTDOWN-TIMER] Show countdown (15:00 -> 0:00)
+      final timeLeft = mmss(b.remaining(vm.now, vm.overtimeLimit));
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: LongPressAlert(
@@ -121,7 +122,7 @@ Future<void> _endSession(BuildContext context) async {
               initials: b.initials,
               name: b.studentName,
               matric: b.studentId,
-              time: elapsed,
+              time: over ? '0:00' : timeLeft, // [COUNTDOWN-TIMER]
               overtime: over,
               onTap: () => onSelect(b),
             ),
@@ -143,8 +144,8 @@ Future<void> _endSession(BuildContext context) async {
               ),
               GestureDetailRow(
                 icon: Icons.timer,
-                label: 'Elapsed',
-                value: elapsed,
+                label: over ? 'Status' : 'Time Left', // [COUNTDOWN-TIMER]
+                value: over ? 'Overtime (0:00)' : timeLeft,
               ),
               GestureDetailRow(
                 icon: Icons.warning_amber,
