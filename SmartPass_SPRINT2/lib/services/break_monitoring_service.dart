@@ -94,6 +94,20 @@ class BreakMonitoringService {
     });
   }
 
+  // ===== [GESTURE-1] UNDO A SWIPED "END SESSION" =====
+  /// Re-opens the break. [before] is the record as it was before ending.
+  Future<void> undoEndBreak(BreakRecord before) {
+    return _breaks.doc(before.id).update({
+      'inAt': null,
+      'durationSeconds': FieldValue.delete(),
+      'endReason': FieldValue.delete(),
+      'endNote': FieldValue.delete(),
+      'endedBy': FieldValue.delete(),
+      'flag': before.flag,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   /// UPDATE – FR09 (Gestures): End the ENTIRE washroom break session
   /// for [examId] by closing every active break (`inAt == null`).
   /// Returns the number of active breaks that were closed.

@@ -98,6 +98,8 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
           timer: _mmss(_now.difference(b.outAt)),
           overTime: b.isOvertime(_now, overtimeLimit),
           isFemale: b.gender == 'Female',
+          breakId: b.id,
+          seat: b.seatNumber,
         ),
       )
       .toList();
@@ -142,6 +144,56 @@ class InvigilatorDashboardViewModel extends ChangeNotifier {
       chat,
       detail,
     ];
+  }
+
+  // ===== [GESTURE-1] SWIPE: END ONE STUDENT'S SESSION =====
+  BreakRecord? _lastEnded;
+  DateTime? _endedAt;
+
+  /// True for 10 seconds after a session is ended.
+  bool get canUndo =>
+      _endedAt != null && _now.difference(_endedAt!).inSeconds < 10;
+
+  Future<void> endStudentSession(String breakId) async {
+    final before = _breaks.firstWhere((b) => b.id == breakId);
+    final ended = await BreakMonitoringService.instance.endBreak(
+      breakId: breakId,
+      reason: 'Session Ended',
+      note: 'Ended via swipe gesture',
+      overtimeLimit: overtimeLimit,
+    );
+    if (!ended) return;
+    _lastEnded = before;
+    _endedAt = _now = DateTime.now();
+    notifyListeners();
+  }
+
+  /// The Motion (shake to undo) feature can call this same method.
+  Future<void> undoEndSession() async {
+    final record = _lastEnded;
+    if (record == null || !canUndo) return;
+    await BreakMonitoringService.instance.undoEndBreak(record);
+    _lastEnded = null;
+    _endedAt = null;
+    notifyListeners();
+  }
+
+  // ===== [GESTURE-2] LONG PRESS: SEND THE ALERT TO CHAT =====
+  Future<void> sendStudentAlert(ActiveStudent s) async {
+    final exam = await FirestoreService.instance.watchExam(examId).first;
+    final hall = (exam?.hall.isNotEmpty ?? false) ? exam!.hall : 'DK8';
+    final course = [
+      exam?.courseCode ?? '',
+      exam?.courseName ?? '',
+    ].where((t) => t.isNotEmpty).join(' - ');
+
+    await sendAlert(
+      '${s.overTime ? 'Overtime Alert!' : 'Student Alert!'}\n\n'
+      'Name: ${s.name}\n'
+      'Matric Number: ${s.matric}\n'
+      'Course: ${course.isEmpty ? '-' : course}\n'
+      'Venue: $hall ${s.seat}',
+    );
   }
 
   /// Sends an alert to the exam chat.

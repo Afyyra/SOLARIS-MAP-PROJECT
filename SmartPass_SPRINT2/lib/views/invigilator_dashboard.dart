@@ -96,9 +96,9 @@ class _InvigilatorDashboardPageState extends State<InvigilatorDashboardView> {
                 ),
                 const SizedBox(height: 12),
               ],
+              // ===== GESTURES 1, 2, 3 (student cards) =====
               ActiveStudentsCard(
-                students: vm.activeStudents,
-                onSendAlert: vm.sendAlert,
+                vm: vm,
                 onTap: (s) => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => BreakDetailView.forStudent(

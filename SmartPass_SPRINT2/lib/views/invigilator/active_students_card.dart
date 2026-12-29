@@ -1,61 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 import '../../models/invigilator_model.dart';
-import '../../widgets/gesture_wrappers.dart';
+import '../../viewmodels/invigilator_dashboard_viewmodel.dart';
+import '../../widgets/gesture_student_card.dart';
 import 'dashboard_colors.dart';
 
+/// Dark card listing students who are out. Connects the gestures on each
+/// [GestureStudentCard] to the ViewModel.
 class ActiveStudentsCard extends StatelessWidget {
-  final List<ActiveStudent> students;
+  final InvigilatorDashboardViewModel vm;
   final void Function(ActiveStudent) onTap;
-  const ActiveStudentsCard({
-    super.key,
-    required this.students,
-    required this.onTap,
-    required this.onSendAlert,
-  });
-  final Future<void> Function(String message) onSendAlert;
+  const ActiveStudentsCard({super.key, required this.vm, required this.onTap});
 
-  Widget _section(String title, List<ActiveStudent> list) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
-          child: Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        if (list.isEmpty)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(4, 0, 4, 6),
-            child: Text(
-              'No one out',
-              style: TextStyle(color: Colors.white54, fontSize: 12),
-            ),
-          )
-        else
-          ...list.map(
-            (s) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: _StudentTile(
-                student: s,
-                onTap: () => onTap(s),
-                onSendAlert: onSendAlert,
-              ),
-            ),
-          ),
-      ],
-    );
+  /// Runs a gesture action and shows the result at the bottom of the screen.
+  Future<void> _run(
+    BuildContext context,
+    Future<void> Function() action, [
+    String? done,
+  ]) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action();
+      if (done != null) {
+        messenger.showSnackBar(SnackBar(content: Text(done)));
+      }
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Failed: $e')));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final female = students.where((s) => s.isFemale).toList();
-    final male = students.where((s) => !s.isFemale).toList();
+    // Female first, then male, as in the wireframe.
+    final students = [
+      ...vm.activeStudents.where((s) => s.isFemale),
+      ...vm.activeStudents.where((s) => !s.isFemale),
+    ];
 
     return Container(
       width: double.infinity,
@@ -65,123 +44,44 @@ class ActiveStudentsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _section('Female', female),
-          const SizedBox(height: 6),
-          _section('Male', male),
-        ],
-      ),
-    );
-  }
-}
-
-class _StudentTile extends StatelessWidget {
-  final ActiveStudent student;
-  final VoidCallback onTap;
-  final Future<void> Function(String message) onSendAlert;
-  const _StudentTile({
-    required this.student,
-    required this.onTap,
-    required this.onSendAlert,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return LongPressAlert(
-      title: student.name,
-      onSendAlert: (msg) async {
-        await onSendAlert(msg);
-        if (!context.mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Alert sent to chat.')),
-        );
-      },
-      child: ExpandableStudentCard(
-        header: Material(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(Icons.account_circle_outlined, size: 34),
-                      if (student.overTime)
-                        Positioned(
-                          left: -2,
-                          top: -2,
-                          child: Container(
-                            width: 10,
-                            height: 10,
-                            decoration: const BoxDecoration(
-                              color: kMaroon,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        student.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                      ),
-                      Text(student.matric, style: const TextStyle(fontSize: 11)),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: kMaroon,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.access_time, color: Colors.white, size: 22),
-                      const SizedBox(width: 6),
-                      Text(
-                        student.timer,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          if (students.isEmpty && !vm.canUndo)
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Text('No one out', style: TextStyle(color: Colors.white54)),
             ),
-          ),
-        ),
-        details: [
-          GestureDetailRow(icon: Icons.person, label: 'Name', value: student.name),
-          GestureDetailRow(icon: Icons.badge, label: 'Matric', value: student.matric),
-          GestureDetailRow(icon: Icons.timer, label: 'Elapsed', value: student.timer),
-          GestureDetailRow(
-            icon: Icons.warning_amber,
-            label: 'Overtime',
-            value: student.overTime ? 'Yes' : 'No',
-          ),
-          GestureDetailRow(
-            icon: Icons.wc,
-            label: 'Gender',
-            value: student.isFemale ? 'Female' : 'Male',
-          ),
+          for (final s in students)
+            Padding(
+              key: ValueKey(s.breakId),
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: GestureStudentCard(
+                student: s,
+                onOpen: () => onTap(s),
+                // [GESTURE-1]
+                onEndSession: () =>
+                    _run(context, () => vm.endStudentSession(s.breakId)),
+                // [GESTURE-2]
+                onAlert: () => _run(
+                  context,
+                  () => vm.sendStudentAlert(s),
+                  'Alert sent to chat.',
+                ),
+              ),
+            ),
+          // ===== [GESTURE-1] "SESSION ENDED" MESSAGE =====
+          if (vm.canUndo)
+            ListTile(
+              leading: const Icon(Icons.check_circle, color: Colors.green),
+              title: const Text(
+                'Session ended',
+                style: TextStyle(color: Colors.white, fontSize: 13),
+              ),
+              trailing: TextButton(
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                onPressed: () => _run(context, vm.undoEndSession),
+                child: const Text('UNDO'),
+              ),
+            ),
         ],
       ),
     );

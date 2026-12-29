@@ -8,11 +8,15 @@ class ActiveStudent {
   final String timer;
   final bool overTime;
   final bool isFemale;
+  final String breakId; // [GESTURE-1] which break to end
+  final String seat; // [GESTURE-3] shown after swiping
 
   const ActiveStudent({
     required this.name,
     required this.matric,
     required this.timer,
+    this.breakId = '',
+    this.seat = '',
     this.overTime = false,
     this.isFemale = false,
   });
