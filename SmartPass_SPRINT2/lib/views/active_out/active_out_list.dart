@@ -14,56 +14,11 @@ class ActiveOutList extends StatelessWidget {
   final void Function(BreakRecord) onSelect;
   final String? selectedId;
 
-Future<void> _endSession(BuildContext context) async {
-    final vm = context.read<BreakMonitoringViewModel>();
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('End Washroom Break Session?'),
-        content: const Text(
-          'This will mark all currently active students as returned '
-          'and close the active washroom break session.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: BreakColors.maroon,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('End Session'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !context.mounted) return;
-
-    final ended = await vm.endAllSessions();
-
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ended == 0
-              ? 'No active breaks to end.'
-              : 'Session ended — $ended active break(s) closed.',
-        ),
-      ),
-    );
-  }
-
-  @override
+   @override
   Widget build(BuildContext context) {
     final vm = context.watch<BreakMonitoringViewModel>();
 
-    return SwipeEndSession(
-      onEndSession: () => _endSession(context),
-      child: vm.isLoading
+    return vm.isLoading
           ? const Center(
               child: CircularProgressIndicator(color: BreakColors.maroon),
             )
@@ -81,14 +36,13 @@ Future<void> _endSession(BuildContext context) async {
                 Divider(height: 24, color: AppPalette.divider),
                 const Center(
                   child: Text(
-                    'Tap a student to open the detail\nSwipe left to End Session · Long-press to alert',
+                    'Tap a student to open the detail\nLong-press to alert',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: BreakColors.grey, fontSize: 12),
                   ),
                 ),
               ],
-            ),
-    );
+            );
   }
 
   List<Widget> _studentSections(
