@@ -28,14 +28,52 @@ class ActiveStudentsCard extends StatelessWidget {
     }
   }
 
+  /// "Female" / "Male" heading followed by that group's gesture cards.
+  List<Widget> _section(BuildContext context, String title, bool female) {
+    final students = vm.activeStudents.where((s) => s.isFemale == female);
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+        child: Text(
+          title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      if (students.isEmpty)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(4, 0, 4, 6),
+          child: Text(
+            'No one out',
+            style: TextStyle(color: Colors.white54, fontSize: 12),
+          ),
+        ),
+      for (final s in students)
+        Padding(
+          key: ValueKey(s.breakId),
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: GestureStudentCard(
+            student: s,
+            onOpen: () => onTap(s),
+            // [GESTURE-1]
+            onEndSession: () =>
+                _run(context, () => vm.endStudentSession(s.breakId)),
+            // [GESTURE-2]
+            onAlert: () => _run(
+              context,
+              () => vm.sendStudentAlert(s),
+              'Alert sent to chat.',
+            ),
+          ),
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Female first, then male, as in the wireframe.
-    final students = [
-      ...vm.activeStudents.where((s) => s.isFemale),
-      ...vm.activeStudents.where((s) => !s.isFemale),
-    ];
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
@@ -44,30 +82,10 @@ class ActiveStudentsCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (students.isEmpty && !vm.canUndo)
-            const Padding(
-              padding: EdgeInsets.all(8),
-              child: Text('No one out', style: TextStyle(color: Colors.white54)),
-            ),
-          for (final s in students)
-            Padding(
-              key: ValueKey(s.breakId),
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: GestureStudentCard(
-                student: s,
-                onOpen: () => onTap(s),
-                // [GESTURE-1]
-                onEndSession: () =>
-                    _run(context, () => vm.endStudentSession(s.breakId)),
-                // [GESTURE-2]
-                onAlert: () => _run(
-                  context,
-                  () => vm.sendStudentAlert(s),
-                  'Alert sent to chat.',
-                ),
-              ),
-            ),
+          ..._section(context, 'Female', true),
+          ..._section(context, 'Male', false),
           // ===== [GESTURE-1] "SESSION ENDED" MESSAGE =====
           if (vm.canUndo)
             ListTile(
